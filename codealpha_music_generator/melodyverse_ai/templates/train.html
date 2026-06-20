@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Training{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Stage 02</p>
+  <h1>Training Center</h1>
+  <p>Train the bidirectional LSTM on the extracted note sequences. Embedding
+     → BiLSTM → Dropout → BiLSTM → Dense → Softmax, with early stopping and
+     checkpointing so the best weights are always saved to <code>model.h5</code>.</p>
+</div>
+
+<div class="grid grid--2" style="margin-bottom: 28px; align-items: start;">
+
+  <div class="card">
+    <div class="section-head"><h2>Hyperparameters</h2></div>
+
+    <div class="field">
+      <label>Epochs <span class="field__value" id="epochsValue">50</span></label>
+      <input type="range" id="epochsSlider" min="5" max="200" step="5" value="50">
+    </div>
+    <div class="field">
+      <label>Batch size <span class="field__value" id="batchValue">64</span></label>
+      <input type="range" id="batchSlider" min="8" max="256" step="8" value="64">
+    </div>
+
+    <button id="startTrainingBtn" class="btn btn--primary" style="width: 100%;">
+      Start training
+    </button>
+
+    {% if not stats.patterns %}
+    <p style="color: var(--ink-2); font-size: 0.82rem; margin-top: 14px;">
+      ⚠ No training sequences found yet. Visit the
+      <a href="{{ url_for('dataset') }}" style="color: var(--signal);">Dataset</a> page first.
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>Status</h2>
+      <span class="pill pill--off" id="trainStatusPill">Idle</span>
+    </div>
+    <div class="progress" style="margin-bottom: 10px;">
+      <div class="progress__fill" id="trainProgressFill"></div>
+    </div>
+    <p id="trainProgressLabel" style="color: var(--ink-2); font-size: 0.82rem; margin: 0 0 16px;">Waiting…</p>
+    <div class="console" id="trainConsole"></div>
+  </div>
+
+</div>
+
+{% if history %}
+<div class="card">
+  <div class="section-head">
+    <h2>Last run summary</h2>
+    <span>{{ history.loss|length }} epochs</span>
+  </div>
+  <p style="color: var(--ink-1);">
+    Final loss <strong style="color: var(--signal);">{{ "%.4f"|format(history.loss[-1]) }}</strong>
+    &nbsp;·&nbsp; Final accuracy
+    <strong style="color: var(--harmonic);">{{ "%.4f"|format(history.accuracy[-1]) }}</strong>
+  </p>
+  <p style="color: var(--ink-2); font-size: 0.85rem;">See the Analytics page for full loss/accuracy curves.</p>
+</div>
+{% endif %}
+
+{% endblock %}

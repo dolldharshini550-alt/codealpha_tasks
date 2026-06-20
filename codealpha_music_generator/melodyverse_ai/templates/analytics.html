@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Analytics{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Stage 04</p>
+  <h1>Analytics Dashboard</h1>
+  <p>Loss and accuracy curves from the most recent training run, alongside a
+     quick read on the dataset that produced them.</p>
+</div>
+
+<div class="grid grid--4" style="margin-bottom: 32px;">
+  <div class="card stat">
+    <span class="stat__label">Songs</span>
+    <span class="stat__value stat__value--signal">{{ stats.songs }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Vocabulary</span>
+    <span class="stat__value">{{ stats.vocab }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Patterns</span>
+    <span class="stat__value">{{ stats.patterns }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Epochs trained</span>
+    <span class="stat__value stat__value--harmonic">{{ history.loss|length if history else 0 }}</span>
+  </div>
+</div>
+
+{% if history %}
+<div class="grid grid--2">
+  <div class="card">
+    <div class="section-head"><h2>Training loss</h2></div>
+    <img src="{{ url_for('static', filename='images/loss_plot.png') }}" alt="Training loss chart" style="width: 100%; border-radius: 12px;">
+  </div>
+  <div class="card">
+    <div class="section-head"><h2>Training accuracy</h2></div>
+    <img src="{{ url_for('static', filename='images/accuracy_plot.png') }}" alt="Training accuracy chart" style="width: 100%; border-radius: 12px;">
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="empty__icon">◫</div>
+    <h3>No training history yet</h3>
+    <p>Run a training session from the Training Center to generate loss and accuracy charts.</p>
+    <a href="{{ url_for('train') }}" class="btn btn--primary">Go to Training Center</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,7 @@
+flask==2.3.3
+tensorflow==2.13.0
+music21==9.1.0
+numpy==1.24.3
+scipy==1.11.2
+matplotlib==3.7.2
+h5py==3.9.0

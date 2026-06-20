@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Contact{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Get in touch</p>
+  <h1>Contact</h1>
+  <p>Questions about the model, the dataset, or want to share what you've
+     composed? Send a note below.</p>
+</div>
+
+<div class="grid grid--2">
+  <div class="card">
+    <form onsubmit="event.preventDefault(); document.getElementById('contactSent').classList.remove('is-hidden'); this.reset();">
+      <div class="field">
+        <label class="form-label" for="cname">Name</label>
+        <input type="text" id="cname" name="name" required>
+      </div>
+      <div class="field">
+        <label class="form-label" for="cemail">Email</label>
+        <input type="email" id="cemail" name="email" required>
+      </div>
+      <div class="field">
+        <label class="form-label" for="cmsg">Message</label>
+        <textarea id="cmsg" name="message" required></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary" style="width: 100%;">Send message</button>
+      <p id="contactSent" class="flash flash--success is-hidden" style="margin-top: 16px;">
+        Message captured locally — wire this form up to an email service or database to receive it.
+      </p>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="section-head"><h2>Project info</h2></div>
+    <p style="color: var(--ink-1);">MelodyVerse AI is a self-contained research
+       demo: a Flask dashboard around a from-scratch MIDI dataset, a music21
+       preprocessing pipeline, and a bidirectional LSTM composer built in
+       TensorFlow/Keras.</p>
+    <p style="color: var(--ink-2); font-size: 0.85rem;">No external services
+       are required to run it — everything, including the seed songs, is
+       generated locally.</p>
+  </div>
+</div>
+
+{% endblock %}

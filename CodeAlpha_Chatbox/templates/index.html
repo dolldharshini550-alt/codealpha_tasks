@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechOrbit — Technical FAQ Chatbot</title>
+
+  <!-- Google Fonts: Orbitron for display, Inter for body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       ANIMATED SPACE BACKGROUND
+       Stars, nebula glow, and floating particles are all
+       generated and animated via CSS + JavaScript.
+  ═══════════════════════════════════════════════════════ -->
+  <div class="space-bg">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+
+    <!-- Stars rendered here by JS -->
+    <div id="stars-container"></div>
+
+    <!-- Floating orbital rings -->
+    <div class="orbit orbit-1"></div>
+    <div class="orbit orbit-2"></div>
+
+    <!-- Moving planet decorations -->
+    <div class="planet planet-1">
+      <div class="planet-ring"></div>
+    </div>
+    <div class="planet planet-2"></div>
+    <div class="planet planet-3"></div>
+
+    <!-- Floating particles (rendered by JS) -->
+    <div id="particles-container"></div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN APP SHELL
+  ═══════════════════════════════════════════════════════ -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- ─────────────────────────────────────────
+         LEFT SIDEBAR
+    ───────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Logo / Brand -->
+      <div class="sidebar-logo">
+        <div class="logo-icon">
+          <i class="fas fa-satellite-dish"></i>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">TechOrbit</span>
+          <span class="logo-sub">FAQ Engine</span>
+        </div>
+      </div>
+
+      <!-- Navigation links -->
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showSection('chat')" title="Chat">
+          <i class="fas fa-comments"></i>
+          <span>Chat</span>
+        </button>
+        <button class="nav-item" onclick="showSection('topics')" title="Topics">
+          <i class="fas fa-layer-group"></i>
+          <span>Topics</span>
+        </button>
+        <button class="nav-item" onclick="showSection('history')" title="History">
+          <i class="fas fa-clock-rotate-left"></i>
+          <span>History</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar actions -->
+      <div class="sidebar-actions">
+        <button class="action-btn" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+          <i class="fas fa-sun" id="theme-icon"></i>
+          <span id="theme-label">Light Mode</span>
+        </button>
+
+        <button class="action-btn danger" onclick="clearChat()" title="Clear Chat">
+          <i class="fas fa-trash-can"></i>
+          <span>Clear Chat</span>
+        </button>
+
+        <button class="action-btn success" onclick="downloadChat()" title="Download Chat">
+          <i class="fas fa-download"></i>
+          <span>Download</span>
+        </button>
+      </div>
+
+      <!-- Sidebar toggle (mobile) -->
+      <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-chevron-left" id="sidebar-chevron"></i>
+      </button>
+    </aside>
+
+
+    <!-- ─────────────────────────────────────────
+         MAIN CONTENT AREA
+    ───────────────────────────────────────── -->
+    <main class="main-content">
+
+      <!-- ── MOBILE TOP BAR ── -->
+      <div class="mobile-topbar">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="mobile-title">TechOrbit</span>
+        <button class="mobile-theme-btn" onclick="toggleTheme()">
+          <i class="fas fa-sun" id="mobile-theme-icon"></i>
+        </button>
+      </div>
+
+
+      <!-- ══════════════════════════════════════
+           SECTION: CHAT
+      ══════════════════════════════════════ -->
+      <section class="section active" id="section-chat">
+
+        <!-- Chat header -->
+        <div class="chat-header">
+          <div class="chat-header-info">
+            <div class="bot-status-dot"></div>
+            <div>
+              <h1 class="chat-title">TechOrbit AI</h1>
+              <p class="chat-subtitle">Technical Knowledge Engine · Online</p>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button class="icon-btn" onclick="clearChat()" title="Clear conversation">
+              <i class="fas fa-broom"></i>
+            </button>
+            <button class="icon-btn" onclick="downloadChat()" title="Download chat">
+              <i class="fas fa-download"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── CHAT MESSAGES AREA ── -->
+        <div class="chat-messages" id="chat-messages">
+
+          <!-- Welcome card shown before user sends first message -->
+          <div class="welcome-card" id="welcome-card">
+            <div class="welcome-orbit-icon">
+              <i class="fas fa-satellite-dish"></i>
+              <div class="orbit-ring-sm ring-1"></div>
+              <div class="orbit-ring-sm ring-2"></div>
+            </div>
+            <h2 class="welcome-title">Hello, Explorer! 👋</h2>
+            <p class="welcome-desc">
+              I'm <strong>TechOrbit</strong>, your AI-powered technical FAQ assistant.<br>
+              Ask me anything about programming, DevOps, data structures, ML, and more.
+            </p>
+            <div class="topic-grid">
+              <div class="topic-chip"><i class="fab fa-python"></i> Python & JS</div>
+              <div class="topic-chip"><i class="fas fa-database"></i> Databases</div>
+              <div class="topic-chip"><i class="fas fa-docker" style="font-family:inherit"></i><i class="fas fa-box"></i> Docker</div>
+              <div class="topic-chip"><i class="fas fa-brain"></i> ML & AI</div>
+              <div class="topic-chip"><i class="fas fa-code-branch"></i> Git & DevOps</div>
+              <div class="topic-chip"><i class="fas fa-cloud"></i> Cloud</div>
+            </div>
+          </div>
+
+        </div><!-- /chat-messages -->
+
+        <!-- ── SUGGESTED QUESTIONS CHIPS ── -->
+        <div class="suggestions-bar" id="suggestions-bar">
+          <div class="suggestions-label">
+            <i class="fas fa-bolt"></i> Quick questions
+          </div>
+          <div class="suggestions-chips" id="suggestions-chips">
+            <!-- Populated dynamically by script.js -->
+          </div>
+        </div>
+
+        <!-- ── INPUT BAR ── -->
+        <div class="input-area">
+          <div class="input-wrapper">
+            <textarea
+              id="user-input"
+              class="chat-input"
+              placeholder="Ask a technical question… e.g. 'What is Docker?'"
+              rows="1"
+              onkeydown="handleKeyDown(event)"
+              oninput="autoResize(this)"
+            ></textarea>
+            <div class="input-actions">
+              <span class="char-count" id="char-count">0</span>
+              <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+                <span class="send-label">Send</span>
+              </button>
+            </div>
+          </div>
+          <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+        </div>
+
+      </section>
+
+
+      <!-- ══════════════════════════════════════
+           SECTION: TOPICS
+      ══════════════════════════════════════ -->
+      <section class="section" id="section-topics">
+        <div class="section-header">
+          <h2><i class="fas fa-layer-group"></i> Topics I Know</h2>
+          <p>Click any topic to ask a sample question</p>
+        </div>
+
+        <div class="topics-grid">
+
+          <div class="topic-card" onclick="askSample('What is the difference between Python and JavaScript?')">
+            <div class="topic-card-icon" style="--tc:#a78bfa">
+              <i class="fab fa-python"></i>
+            </div>
+            <h3>Python & JavaScript</h3>
+            <p>Language comparisons, syntax, use cases</p>
+            <span class="topic-tag">Languages</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is a REST API?')">
+            <div class="topic-card-icon" style="--tc:#38bdf8">
+              <i class="fas fa-plug"></i>
+            </div>
+            <h3>REST APIs & HTTP</h3>
+            <p>Web protocols, endpoints, JSON responses</p>
+            <span class="topic-tag">Web</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is the difference between SQL and NoSQL databases?')">
+            <div class="topic-card-icon" style="--tc:#34d399">
+              <i class="fas fa-database"></i>
+            </div>
+            <h3>SQL vs NoSQL</h3>
+            <p>Database types, schemas, scaling</p>
+            <span class="topic-tag">Databases</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is Docker and why is it used?')">
+            <div class="topic-card-icon" style="--tc:#f472b6">
+              <i class="fas fa-box"></i>
+            </div>
+            <h3>Docker & Kubernetes</h3>
+            <p>Containers, orchestration, DevOps</p>
+            <span class="topic-tag">DevOps</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is machine learning?')">
+            <div class="topic-card-icon" style="--tc:#fb923c">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>Machine Learning & AI</h3>
+            <p>Neural networks, training, models</p>
+            <span class="topic-tag">AI / ML</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is Big O notation?')">
+            <div class="topic-card-icon" style="--tc:#facc15">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>Algorithms & Big O</h3>
+            <p>Complexity, recursion, sorting</p>
+            <span class="topic-tag">CS Fundamentals</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is Git and how does version control work?')">
+            <div class="topic-card-icon" style="--tc:#f87171">
+              <i class="fas fa-code-branch"></i>
+            </div>
+            <h3>Git & Version Control</h3>
+            <p>Commits, branches, merging, remotes</p>
+            <span class="topic-tag">Tools</span>
+          </div>
+
+          <div class="topic-card" onclick="askSample('What is cloud computing?')">
+            <div class="topic-card-icon" style="--tc:#22d3ee">
+              <i class="fas fa-cloud"></i>
+            </div>
+            <h3>Cloud Computing</h3>
+            <p>AWS, Azure, GCP, IaaS, PaaS, SaaS</p>
+            <span class="topic-tag">Cloud</span>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- ══════════════════════════════════════
+           SECTION: HISTORY
+      ══════════════════════════════════════ -->
+      <section class="section" id="section-history">
+        <div class="section-header">
+          <h2><i class="fas fa-clock-rotate-left"></i> Chat History</h2>
+          <p>Your conversation is saved in this session</p>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-history">
+            <i class="fas fa-satellite"></i>
+            <p>No conversations yet.<br>Head to <strong>Chat</strong> and ask your first question!</p>
+          </div>
+        </div>
+        <div class="history-actions">
+          <button class="pill-btn danger" onclick="clearChat()">
+            <i class="fas fa-trash-can"></i> Clear All
+          </button>
+          <button class="pill-btn" onclick="downloadChat()">
+            <i class="fas fa-download"></i> Download TXT
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /app-shell -->
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       FLOATING REACTION PANEL (emoji reactions on bot msgs)
+  ═══════════════════════════════════════════════════════ -->
+  <div class="reaction-panel" id="reaction-panel">
+    <button class="reaction-btn" data-emoji="👍" onclick="addReaction('👍')">👍</button>
+    <button class="reaction-btn" data-emoji="🚀" onclick="addReaction('🚀')">🚀</button>
+    <button class="reaction-btn" data-emoji="💡" onclick="addReaction('💡')">💡</button>
+    <button class="reaction-btn" data-emoji="❤️" onclick="addReaction('❤️')">❤️</button>
+    <button class="reaction-btn" data-emoji="🤔" onclick="addReaction('🤔')">🤔</button>
+  </div>
+
+
+  <!-- Main JS -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

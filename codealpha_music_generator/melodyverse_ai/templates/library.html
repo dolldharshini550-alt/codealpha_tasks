@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Library{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Archive</p>
+  <h1>Song Library</h1>
+  <p>The full seed dataset, plus any original composition the network has
+     generated. Download any file as a standard MIDI you can open in your
+     DAW or notation software of choice.</p>
+</div>
+
+{% if status.song_generated %}
+<div class="card" style="margin-bottom: 28px; display:flex; align-items:center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <h3 style="margin: 0 0 4px;">generated_song.mid</h3>
+    <span style="color: var(--ink-2); font-family: var(--font-mono); font-size: 0.8rem;">Composed by MelodyVerse AI — 300 notes</span>
+  </div>
+  <a href="{{ url_for('download_generated') }}" class="btn btn--harmonic">Download</a>
+</div>
+{% endif %}
+
+<div class="grid grid--3">
+  {% for s in songs %}
+  <div class="card song-card">
+    <div class="song-card__top">
+      <div>
+        <p class="song-card__title">{{ s.title }}</p>
+        <span class="song-card__meta">{{ s.key }} · {{ s.bpm }} BPM</span>
+      </div>
+      <span class="pill pill--off">{{ s.size_kb }} KB</span>
+    </div>
+    <div class="song-card__bars" data-seed="{{ loop.index }}"></div>
+    <a href="{{ url_for('download_song', filename=s.filename) }}" class="btn btn--ghost" style="justify-content:center;">Download MIDI</a>
+  </div>
+  {% else %}
+  <div class="card empty" style="grid-column: 1 / -1;">
+    <div class="empty__icon">▣</div>
+    <h3>Library is empty</h3>
+    <p>Generate the seed dataset from the Dataset Explorer to populate the library.</p>
+    <a href="{{ url_for('dataset') }}" class="btn btn--primary">Go to Dataset</a>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

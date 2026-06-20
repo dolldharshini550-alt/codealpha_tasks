@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}MelodyVerse AI{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow--one"></div>
+<div class="bg-glow bg-glow--two"></div>
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark">⬡</span>
+      <span class="brand__text">MelodyVerse<span class="brand__ai">AI</span></span>
+    </div>
+
+    <nav class="navlist">
+      <a href="{{ url_for('home') }}" class="navlink {% if request.path == url_for('home') %}is-active{% endif %}">
+        <span class="navlink__icon">◆</span> Home
+      </a>
+      <a href="{{ url_for('dataset') }}" class="navlink {% if request.path == url_for('dataset') %}is-active{% endif %}">
+        <span class="navlink__icon">♫</span> Dataset
+      </a>
+      <a href="{{ url_for('train') }}" class="navlink {% if request.path == url_for('train') %}is-active{% endif %}">
+        <span class="navlink__icon">▲</span> Training
+      </a>
+      <a href="{{ url_for('generate') }}" class="navlink {% if request.path == url_for('generate') %}is-active{% endif %}">
+        <span class="navlink__icon">✦</span> Generator
+      </a>
+      <a href="{{ url_for('analytics') }}" class="navlink {% if request.path == url_for('analytics') %}is-active{% endif %}">
+        <span class="navlink__icon">◫</span> Analytics
+      </a>
+      <a href="{{ url_for('library') }}" class="navlink {% if request.path == url_for('library') %}is-active{% endif %}">
+        <span class="navlink__icon">▣</span> Library
+      </a>
+      <a href="{{ url_for('contact') }}" class="navlink {% if request.path == url_for('contact') %}is-active{% endif %}">
+        <span class="navlink__icon">✉</span> Contact
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="pulse-dot"></div>
+      <span>Engine idle</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

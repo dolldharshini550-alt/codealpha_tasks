@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div>
+    <p class="hero__eyebrow">Neural Composition Engine</p>
+    <h1>Teach a network<br>to write its <em>own</em><br>melodies.</h1>
+    <p>MelodyVerse AI extracts note and chord patterns from a seed library of
+       MIDI songs, trains a bidirectional LSTM on the sequences, and composes
+       brand-new pieces note by note. Every step — dataset, training, and
+       generation — runs from this panel.</p>
+    <div class="hero__actions">
+      <a href="{{ url_for('train') }}" class="btn btn--primary">Start training</a>
+      <a href="{{ url_for('generate') }}" class="btn btn--ghost">Generate a song</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="waveform" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="grid grid--4" style="margin-bottom: 36px;">
+  <div class="card stat">
+    <span class="stat__label">Songs in dataset</span>
+    <span class="stat__value stat__value--signal">{{ stats.songs }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Unique tokens</span>
+    <span class="stat__value">{{ stats.vocab }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Training patterns</span>
+    <span class="stat__value">{{ stats.patterns }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Model status</span>
+    <span class="stat__value stat__value--harmonic">{{ "Trained" if stats.has_model else "Untrained" }}</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <h2>Pipeline status</h2>
+    <span>4 stages</span>
+  </div>
+  <div class="pipeline">
+    <div class="pipeline__step {% if status.songs_created %}is-done{% endif %}">
+      <div class="pipeline__dot"></div>
+      <div class="pipeline__label">Seed songs generated</div>
+      <span class="pill {% if status.songs_created %}pill--ok{% else %}pill--off{% endif %}">
+        {{ "Done" if status.songs_created else "Pending" }}
+      </span>
+    </div>
+    <div class="pipeline__step {% if status.notes_extracted %}is-done{% endif %}">
+      <div class="pipeline__dot"></div>
+      <div class="pipeline__label">Notes &amp; chords extracted</div>
+      <span class="pill {% if status.notes_extracted %}pill--ok{% else %}pill--off{% endif %}">
+        {{ "Done" if status.notes_extracted else "Pending" }}
+      </span>
+    </div>
+    <div class="pipeline__step {% if status.model_trained %}is-done{% endif %}">
+      <div class="pipeline__dot"></div>
+      <div class="pipeline__label">Network trained</div>
+      <span class="pill {% if status.model_trained %}pill--ok{% else %}pill--off{% endif %}">
+        {{ "Done" if status.model_trained else "Pending" }}
+      </span>
+    </div>
+    <div class="pipeline__step {% if status.song_generated %}is-done{% endif %}">
+      <div class="pipeline__dot"></div>
+      <div class="pipeline__label">Original song composed</div>
+      <span class="pill {% if status.song_generated %}pill--ok{% else %}pill--off{% endif %}">
+        {{ "Done" if status.song_generated else "Pending" }}
+      </span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

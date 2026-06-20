@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Dataset{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Stage 01</p>
+  <h1>Dataset Explorer</h1>
+  <p>Ten procedurally generated MIDI songs make up the seed library — each
+     with its own key, scale, and tempo. Extract notes and chords from them
+     to build the training sequences the network will learn from.</p>
+</div>
+
+<div class="grid grid--3" style="margin-bottom: 32px;">
+  <div class="card stat">
+    <span class="stat__label">MIDI files</span>
+    <span class="stat__value stat__value--signal">{{ stats.songs }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Unique tokens</span>
+    <span class="stat__value">{{ stats.vocab }}</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Sequence length</span>
+    <span class="stat__value">{{ stats.seq_len or "—" }}</span>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 28px;">
+  <div class="section-head">
+    <h2>Pipeline actions</h2>
+  </div>
+  <div style="display:flex; gap: 14px; flex-wrap: wrap;">
+    <button id="createSongsBtn" class="btn btn--primary">Generate 10 songs</button>
+    <button id="extractNotesBtn" class="btn btn--harmonic">Extract notes</button>
+  </div>
+  <div id="pipelineOutput" class="console is-hidden" style="margin-top: 18px;"></div>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <h2>Song files</h2>
+    <span>{{ songs|length }} found</span>
+  </div>
+
+  {% if songs %}
+  <table>
+    <thead>
+      <tr><th>Title</th><th>File</th><th>Key</th><th>BPM</th><th>Size</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in songs %}
+      <tr>
+        <td>{{ s.title }}</td>
+        <td><span style="color: var(--ink-2); font-family: var(--font-mono); font-size: 0.82rem;">{{ s.filename }}</span></td>
+        <td>{{ s.key }}</td>
+        <td>{{ s.bpm }}</td>
+        <td>{{ s.size_kb }} KB</td>
+        <td><a href="{{ url_for('download_song', filename=s.filename) }}" class="btn btn--ghost" style="padding: 6px 14px; font-size: 0.78rem;">Download</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <div class="empty__icon">♫</div>
+    <h3>No songs yet</h3>
+    <p>Click "Generate 10 songs" above to create the seed dataset — no external downloads needed.</p>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

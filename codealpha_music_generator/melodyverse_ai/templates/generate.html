@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block title %}MelodyVerse AI — Generator{% endblock %}
+{% block content %}
+
+<div class="page-head">
+  <p class="page-head__eyebrow">Stage 03</p>
+  <h1>Music Generator</h1>
+  <p>Seed the trained network with a random sequence from the dataset and let
+     it compose 300 new notes, one prediction at a time, sampled with
+     temperature for a touch of unpredictability. The result is written to
+     <code>generated_song.mid</code>.</p>
+</div>
+
+<div class="grid grid--2" style="align-items: start;">
+
+  <div class="card">
+    <div class="section-head"><h2>Compose</h2></div>
+    <p style="color: var(--ink-1); margin-bottom: 22px;">
+      This step loads <code>model.h5</code>, predicts 300 notes step by step,
+      and renders them to a downloadable MIDI file.
+    </p>
+
+    {% if not status.model_trained %}
+    <p style="color: var(--amber); font-size: 0.85rem; margin-bottom: 16px;">
+      ⚠ No trained model found. Visit the
+      <a href="{{ url_for('train') }}" style="color: var(--signal);">Training Center</a> first.
+    </p>
+    {% endif %}
+
+    <button id="startGenBtn" class="btn btn--harmonic" style="width: 100%;" {% if not status.model_trained %}disabled{% endif %}>
+      Generate music
+    </button>
+
+    <a id="genDownloadLink"
+       href="{{ url_for('download_generated') }}"
+       class="btn btn--ghost {% if not status.song_generated %}is-hidden{% endif %}"
+       style="width: 100%; margin-top: 12px; justify-content:center;">
+      Download generated song
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <h2>Status</h2>
+      <span class="pill pill--off" id="genStatusPill">Idle</span>
+    </div>
+    <div class="console" id="genConsole"></div>
+  </div>
+
+</div>
+
+{% endblock %}
